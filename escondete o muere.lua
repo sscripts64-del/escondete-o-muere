@@ -84,4 +84,56 @@ listoBtn.MouseButton1Click:Connect(function()
 			selectedPlayer.Character.HumanoidRootPart.Position + Vector3.new(0, 0, -3)
 		)
 	end
+end) -- ===== ESP JUGADORES =====
+
+local espActivado = false
+local highlights = {}
+
+local function crearESP(plr)
+	if plr == player then return end
+
+	if plr.Character then
+		local highlight = Instance.new("Highlight")
+		highlight.Name = "ESP"
+		highlight.FillColor = Color3.fromRGB(255, 0, 0)
+		highlight.OutlineColor = Color3.fromRGB(255, 255, 255)
+		highlight.FillTransparency = 0.5
+		highlight.OutlineTransparency = 0
+		highlight.Parent = plr.Character
+
+		highlights[plr] = highlight
+	end
+end
+
+local function quitarESP()
+	for _, h in pairs(highlights) do
+		if h then h:Destroy() end
+	end
+	highlights = {}
+end
+
+-- Activar / desactivar con botón
+espBtn.MouseButton1Click:Connect(function()
+	espActivado = not espActivado
+
+	if espActivado then
+		espBtn.Text = "ESP Activado"
+		for _, plr in pairs(Players:GetPlayers()) do
+			crearESP(plr)
+		end
+	else
+		espBtn.Text = "ESP Jugadores"
+		quitarESP()
+	end
 end)
+
+-- Cuando reaparecen jugadores
+Players.PlayerAdded:Connect(function(plr)
+	plr.CharacterAdded:Connect(function()
+		if espActivado then
+			wait(1)
+			crearESP(plr)
+		end
+	end)
+end)
+
